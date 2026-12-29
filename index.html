@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#c62828">
+<meta name="description" content="UNO Multiplayer — private rooms, play with friends and bots from one invite link.">
+<title>UNO Multiplayer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23c62828'/%3E%3Cellipse cx='50' cy='50' rx='34' ry='22' fill='white' transform='rotate(-25 50 50)'/%3E%3Ctext x='50' y='60' font-size='30' font-weight='bold' text-anchor='middle' fill='%23c62828' font-family='Arial'%3EU%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== Home / lobby entry ===== -->
+<section id="homeScreen" class="screen">
+  <div class="home-card">
+    <div class="logo" aria-label="UNO">
+      <span class="logo-oval"><span class="logo-text">UNO</span></span>
+    </div>
+    <h1 class="tagline">Multiplayer</h1>
+    <p class="sub">Private room &middot; invite link only &middot; 20+ players &amp; bots</p>
+
+    <label class="field-label" for="nameInput">Your name</label>
+    <input id="nameInput" type="text" maxlength="16" placeholder="e.g. Madhu" autocomplete="off">
+
+    <label class="field-label">Pick your avatar</label>
+    <div id="avatarPicker" class="avatar-picker" role="radiogroup" aria-label="Avatar"></div>
+
+    <button id="joinBtn" class="btn btn-join hidden">▶&nbsp; Join Game</button>
+    <button id="createBtn" class="btn btn-create">Create Private Room</button>
+    <p id="homeStatus" class="home-status"></p>
+    <p class="hint" id="homeHint">Create a room and share the private invite link with friends. Only people with the link can join.</p>
+  </div>
+</section>
+
+<!-- ===== Game ===== -->
+<section id="gameScreen" class="screen hidden">
+  <header class="topbar">
+    <div class="brand"><span class="brand-oval">UNO</span></div>
+    <div class="topbar-info">
+      <span id="playerCount" class="pill">👥 1</span>
+      <span id="roundInfo" class="pill hidden">Round 1</span>
+      <span id="directionInfo" class="pill hidden" title="Play direction">↻</span>
+    </div>
+    <div class="topbar-actions">
+      <button id="copyLinkBtn" class="icon-btn" title="Copy invite link">🔗 Invite</button>
+      <button id="soundBtn" class="icon-btn" title="Sound on/off">🔊</button>
+      <button id="chatToggleBtn" class="icon-btn" title="Chat">💬<span id="chatBadge" class="chat-badge hidden">0</span></button>
+    </div>
+  </header>
+
+  <div id="inviteBar" class="invite-bar hidden">
+    <input id="inviteLink" type="text" readonly>
+    <button id="copyLinkBtn2" class="btn btn-small">Copy</button>
+  </div>
+
+  <!-- Opponents (scrollable, compact) -->
+  <div id="opponents" class="opponents" aria-label="Other players"></div>
+
+  <!-- Table -->
+  <main class="table">
+    <div id="turnBanner" class="turn-banner">Waiting to start…</div>
+    <div class="timer-wrap"><div id="timerBar" class="timer-bar"></div></div>
+
+    <div class="piles">
+      <div class="pile-wrap">
+        <button id="drawPile" class="card card-back" title="Draw a card" aria-label="Draw pile">
+          <span class="card-oval"><span class="card-back-text">UNO</span></span>
+        </button>
+        <div class="pile-label"><span id="deckCount">0</span> cards</div>
+      </div>
+
+      <div class="center-info">
+        <div id="colorIndicator" class="color-indicator" title="Current color"></div>
+        <div id="eventText" class="event-text"></div>
+      </div>
+
+      <div class="pile-wrap">
+        <div id="discardPile" class="discard-slot"></div>
+        <div class="pile-label">Discard</div>
+      </div>
+    </div>
+
+    <div id="hostControls" class="host-controls hidden">
+      <button id="startBtn" class="btn btn-start">▶ Start Game</button>
+      <button id="addBotBtn" class="btn btn-bot">🤖 +1 Bot</button>
+      <button id="addBots5Btn" class="btn btn-bot">🤖 +5 Bots</button>
+      <button id="nextRoundBtn" class="btn btn-start hidden">▶ Next Round</button>
+    </div>
+    <p id="lobbyHint" class="lobby-hint"></p>
+
+    <div id="scoreboard" class="scoreboard hidden"></div>
+  </main>
+
+  <!-- Own hand -->
+  <footer class="hand-area">
+    <div class="hand-head">
+      <span id="myInfo" class="my-info"></span>
+      <span id="unoBadgeMe" class="uno-badge hidden">UNO!</span>
+      <div class="hand-actions">
+        <button id="drawBtn" class="btn btn-small btn-draw hidden">Draw</button>
+        <button id="passBtn" class="btn btn-small btn-pass hidden">Pass</button>
+      </div>
+    </div>
+    <div id="hand" class="hand" aria-label="Your cards"></div>
+  </footer>
+
+  <!-- Chat drawer -->
+  <aside id="chatPanel" class="chat-panel hidden">
+    <div class="chat-head">
+      <strong>Chat</strong>
+      <button id="chatCloseBtn" class="icon-btn">✕</button>
+    </div>
+    <div id="chatMessages" class="chat-messages"></div>
+    <div class="quick-chat" id="quickChat"></div>
+    <div class="emote-row" id="emoteRow"></div>
+    <div class="chat-input-row">
+      <input id="chatInput" type="text" maxlength="120" placeholder="Type a message…">
+      <button id="chatSendBtn" class="btn btn-small">Send</button>
+    </div>
+  </aside>
+
+  <!-- Wild color picker -->
+  <div id="colorPicker" class="overlay hidden">
+    <div class="color-picker-card">
+      <h2>Pick a color</h2>
+      <div class="color-grid">
+        <button class="color-choice c-red" data-color="red" aria-label="Red"></button>
+        <button class="color-choice c-blue" data-color="blue" aria-label="Blue"></button>
+        <button class="color-choice c-green" data-color="green" aria-label="Green"></button>
+        <button class="color-choice c-yellow" data-color="yellow" aria-label="Yellow"></button>
+      </div>
+      <button id="colorCancelBtn" class="btn btn-small btn-ghost">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Win / round end -->
+  <div id="winOverlay" class="overlay hidden">
+    <div class="win-card">
+      <div class="win-emoji" id="winEmoji">🏆</div>
+      <h2 id="winTitle">Winner!</h2>
+      <p id="winText"></p>
+      <div id="winScores" class="win-scores"></div>
+      <button id="rematchBtn" class="btn btn-start hidden">▶ Next Round</button>
+      <p id="rematchHint" class="hint"></p>
+      <button id="winCloseBtn" class="btn btn-small btn-ghost">View table</button>
+    </div>
+  </div>
+
+  <!-- Fatal / host gone -->
+  <div id="fatalOverlay" class="overlay hidden">
+    <div class="win-card">
+      <div class="win-emoji">📴</div>
+      <h2 id="fatalTitle">Connection lost</h2>
+      <p id="fatalText"></p>
+      <button id="fatalReloadBtn" class="btn btn-start">Reload</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <div id="confetti" class="confetti"></div>
+  <div id="emoteLayer" class="emote-layer"></div>
+</section>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
